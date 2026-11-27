@@ -8,7 +8,7 @@ html, body, #root {
 body {
   font-family: 'Barlow Condensed', sans-serif;
   -webkit-font-smoothing: antialiased;
-  background: #f4f6fa;
+  background: #e4e9f0;
   transition: background 0.3s ease;
 }
 
@@ -29,10 +29,8 @@ html[data-theme="dark"] body {
 /* Main app page background — was a white→light-navy gradient. Flip to a
    true dark navy field so the whole page is dark, not just a strip. */
 html[data-theme="dark"] .pitch-bg {
-  background:
-    radial-gradient(ellipse at top, rgba(92,144,212,0.08) 0%, transparent 60%),
-    radial-gradient(ellipse at bottom, rgba(63,160,95,0.08) 0%, transparent 60%),
-    linear-gradient(180deg, #0f1522 0%, #0a0f1a 100%) !important;
+  background-color: #0f1522 !important;
+  background-image: linear-gradient(180deg, rgba(15,21,34,0) 70%, #0f1522 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 820'%3E%3Cdefs%3E%3Cpattern id='d' width='9' height='9' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%233068b0' opacity='.22'/%3E%3C/pattern%3E%3C/defs%3E%3Cpolygon points='240,0 1000,0 1000,820 500,820' fill='%233068b0' opacity='.10'/%3E%3Cpolygon points='240,0 1000,0 1000,820 500,820' fill='url(%23d)'/%3E%3Cpolyline points='620,30 320,420 620,810' fill='none' stroke='%233068b0' stroke-width='16' stroke-opacity='.22' stroke-linejoin='round'/%3E%3Cpolyline points='620,30 920,420 620,810' fill='none' stroke='%23d8b858' stroke-width='16' stroke-opacity='.38' stroke-linejoin='round'/%3E%3Cpath d='M-60 650 C 250 440, 620 390, 1060 480' stroke='rgba(255,255,255,.07)' stroke-width='72' fill='none' opacity='1'/%3E%3Cpath d='M-60 735 C 300 555, 640 515, 1060 615' stroke='rgba(255,255,255,.07)' stroke-width='16' fill='none' opacity='1'/%3E%3Cpath d='M-60 692 C 280 500, 630 455, 1060 548' stroke='%23d8b858' stroke-width='5' fill='none' opacity='.6'/%3E%3Cg transform='translate(880 185) scale(.75)'%3E%3Ccircle r='132' fill='rgba(255,255,255,.05)'/%3E%3Cpolygon points='0,-44 42,-14 26,36 -26,36 -42,-14' fill='%233068b0' opacity='.22'/%3E%3Cpath d='M0 -44 L0 -132 M42 -14 L126 -41 M26 36 L78 107 M-26 36 L-78 107 M-42 -14 L-126 -41' stroke='%233068b0' stroke-opacity='.24' stroke-width='3' fill='none'/%3E%3Ccircle r='132' fill='none' stroke='%233068b0' stroke-opacity='.28' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, #121a2a 0%, #0f1522 55%, #0a0f1a 100%) !important;
 }
 
 /* Pitch lines overlay — brighten slightly so they're still faintly visible */

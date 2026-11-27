@@ -1,5 +1,5 @@
 import { auth } from '../../auth/session';
-import { Flag, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import { useState } from 'react';
 import { accounts as accountApi } from '../accounts/api';
 import type { Account } from '../accounts/models';
@@ -21,7 +21,7 @@ const homeSummarySchema = z.object({ playerCount: z.number(), activeTeamCount: z
 })) });
 
 // ============ HOME (LANDING PAGE) ============
-export const HomeView = ({ account, allTeams, currentSeason, onJump, onUpdate }: { account: Account; allTeams: Team[]; currentSeason: string | undefined; onJump: (view:string) => void; onUpdate: (account:Account) => void }) => {
+export const HomeView = ({ account, allTeams, onJump, onUpdate }: { account: Account; allTeams: Team[]; onJump: (view:string) => void; onUpdate: (account:Account) => void }) => {
   const [editingCountry, setEditingCountry] = useState(false);
   const [countryInput, setCountryInput] = useState('');
   const [countryBusy, setCountryBusy] = useState(false);
@@ -100,53 +100,6 @@ export const HomeView = ({ account, allTeams, currentSeason, onJump, onUpdate }:
   return (
     <div className="space-y-8">
       {summaryError && <p role="alert">{summaryError.message}</p>}
-      {/* HERO */}
-      <div className="rounded-2xl overflow-hidden relative" style={{
-        background: `linear-gradient(135deg, ${C.brandNavy} 0%, ${C.brandNavyDeep} 100%)`,
-        boxShadow: `0 8px 28px ${C.brandNavy}33`,
-      }}>
-        {/* Subtle pitch lines */}
-        <div className="absolute inset-0 pitch-lines opacity-15 pointer-events-none" />
-        {/* Diagonal accent */}
-        <div className="absolute pointer-events-none" style={{
-          top: 0, right: 0, width: '40%', height: '100%',
-          background: `linear-gradient(120deg, transparent 50%, ${C.green}33 60%, ${C.green}55 75%, transparent 90%)`,
-        }} />
-        <div className="relative px-6 py-10 md:py-14 md:px-10">
-          <div className="font-mono text-[10px] tracking-[0.4em] mb-2" style={{ color: `${C.white}99` }}>
-            // {currentSeason && <>SEASON {currentSeason} • </>}OFFICIAL LEAGUE HUB
-          </div>
-          <h1 className="font-display tracking-tight leading-[0.9]" style={{
-            fontSize: 'clamp(36px, 8vw, 68px)',
-            color: C.white,
-          }}>
-            WELCOME BACK,<br />
-            <span style={{ color: C.goldLight }}>{account.username.toUpperCase()}</span>
-          </h1>
-          <p className="font-body mt-3 max-w-md" style={{ color: `${C.white}cc`, fontSize: 16 }}>
-            Alliance Strikers League — your official Strikers Club community. Track your career, follow the league, climb the ranks.
-          </p>
-          <div className="flex gap-3 mt-6 flex-wrap">
-            <button
-              onClick={() => onJump('me')}
-              className="px-5 py-2.5 font-heading tracking-wider text-sm rounded transition-all hover:scale-[1.02] flex items-center gap-2"
-              style={{
-                background: C.white, color: C.brandNavy,
-                boxShadow: `0 4px 12px ${C.brandNavyDeep}55`,
-              }}
-            ><User size={14} /> MY PLAYER CARD</button>
-            <button
-              onClick={() => onJump('news')}
-              className="px-5 py-2.5 font-heading tracking-wider text-sm rounded transition-all flex items-center gap-2"
-              style={{
-                background: 'transparent', color: C.white,
-                border: `1px solid ${C.white}66`,
-              }}
-            ><Flag size={14} /> LATEST NEWS</button>
-          </div>
-        </div>
-      </div>
-
       {/* QUICK STATS STRIP */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <QuickStat label="YOUR TIER" value={myRanking.ranked ? myRanking.tier : '—'} accent={C.goldLight} />

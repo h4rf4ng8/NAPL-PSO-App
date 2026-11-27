@@ -6,6 +6,27 @@ import { MediaImage } from '../../components/MediaImage';
 import { getCardStatsForSeason } from '../../utils/rankings';
 import { DISCORD_URL, type MenuGroup } from './menu';
 
+// Faded striker behind the menu, like a console menu's cover athlete.
+// One group so overlapping limbs blend as a single silhouette.
+const Athlete = () => (
+  <svg className="fifa-athlete" viewBox="0 0 600 760" aria-hidden="true">
+    <defs>
+      <linearGradient id="fifa-athlete-fill" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="740">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#bccbe2" />
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="url(#fifa-athlete-fill)" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M298 182 L272 350" strokeWidth="96" />
+      <path d="M254 208 L188 148 L162 66" strokeWidth="34" />
+      <path d="M338 212 L418 258 L470 228" strokeWidth="32" />
+      <path d="M256 352 L232 520 L248 688 L300 704" strokeWidth="50" />
+      <path d="M292 356 L398 430 L500 384 L540 366" strokeWidth="48" />
+      <circle cx="302" cy="114" r="44" fill="url(#fifa-athlete-fill)" stroke="none" />
+    </g>
+  </svg>
+);
+
 // Console-style main menu: highlight a bar to open its submenu, pick a
 // submenu row to go there. Groups with one destination go straight to it.
 export function MenuScreen({ groups, account, season, onJump }: { groups: MenuGroup[]; account: Account; season: string | undefined; onJump: (view: string) => void }) {
@@ -30,6 +51,7 @@ export function MenuScreen({ groups, account, season, onJump }: { groups: MenuGr
 
   return (
     <section className="fifa-screen" aria-label="Home">
+      <Athlete />
       <div className="fifa-menu-col">
         <div className="fifa-logo">
           <img src={ASL_LOGO_SRC} alt="ASL crest" width={74} height={113} />

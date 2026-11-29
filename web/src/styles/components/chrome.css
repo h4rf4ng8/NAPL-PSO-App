@@ -249,3 +249,10 @@ html[data-theme="dark"] .fifa-hints kbd { background: #2a3447; }
   .fifa-bar, .fifa-sub, .fifa-sub-row { transition: none; }
   .fifa-bar:hover, .fifa-sub-row:hover { transform: none; }
 }
+
+/* Bracket in the retro theme: square cards and the menu's gold markers. */
+.pitch-bg .bk-card, .pitch-bg .bk-champion { border-radius: 2px; }
+.pitch-bg .bk-round-name::before {
+  content: ""; display: inline-block; width: 7px; height: 0.8em; margin-right: 8px;
+  background: #d8b858; transform: skewX(-12deg);
+}

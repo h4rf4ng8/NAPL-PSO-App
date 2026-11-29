@@ -15,10 +15,11 @@ export const PublicLeague = ({onLogin}: { onLogin: () => void }) => {
 
   return <div className="min-h-screen pitch-bg" style={{color:C.cream}}>
     <header className="asl-header p-4 flex justify-between items-center"><ASLLogoFull color={C.onColor}/><button onClick={onLogin} className="asl-control">SIGN IN WITH DISCORD</button></header>
-    <nav className="asl-nav-bar flex flex-wrap justify-center p-2">{['teams','stats','schedule','news','transfers','rules'].map(tab=><button key={tab} onClick={()=>setView(tab)} className={`asl-nav-tab px-3 py-2 ${view===tab?'active':''}`}>{tab}</button>)}</nav>
+    <nav className="asl-nav-bar flex flex-wrap justify-center p-2">{['teams','stats','schedule','bracket','news','transfers','rules'].map(tab=><button key={tab} onClick={()=>setView(tab)} className={`asl-nav-tab px-3 py-2 ${view===tab?'active':''}`}>{tab}</button>)}</nav>
     <main className="max-w-6xl mx-auto p-4">
       {view==='stats'&&<StatsView allTeams={teams} onPlayerClick={setSelectedPlayer}/>}
       {view==='schedule'&&<ScheduleView account={null}/>}
+      {view==='bracket'&&<ScheduleView account={null} mode="bracket"/>}
       {view==='news'&&<NewsHub account={null} allTeams={teams}/>}
       {view==='transfers'&&<TransfersView account={null}/>}
       {view==='rules'&&<RulesView onJump={setView}/>}

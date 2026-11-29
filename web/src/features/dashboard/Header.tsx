@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Calendar, ChevronRight, Crown, Flag, Home as HomeIcon, LogOut, Moon, Sparkles, Sun, Swords, Trophy, User, Users } from 'lucide-react';
+import { BarChart3, BookOpen, Calendar, ChevronRight, Crown, Flag, Home as HomeIcon, LogOut, Moon, Network, Sparkles, Sun, Swords, Trophy, User, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Account } from '../accounts/models';
 import type { News } from '../content/models';
@@ -35,6 +35,7 @@ export function Header({ account, season, setSeason, allSeasons, tickerNews, vie
     { id: 'news', label: 'NEWS', icon: Flag },
     { id: 'teams', label: 'TEAMS', icon: Users },
     { id: 'schedule', label: 'SCHEDULE', icon: Calendar },
+    { id: 'bracket', label: 'BRACKET', icon: Network },
     { id: 'standings', label: 'STANDINGS', icon: Trophy },
     { id: 'leaderboard', label: 'STATS', icon: BarChart3 },
   ];

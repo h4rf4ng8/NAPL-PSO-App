@@ -87,6 +87,7 @@ export function Dashboard({ account, onLogout, onUpdate }: { account: Account; o
         {view === 'tiers' && <TierPreview />}
         {view === 'standings' && <StandingsView />}
         {view === 'schedule' && <ScheduleView account={account} />}
+        {view === 'bracket' && <ScheduleView account={account} mode="bracket" />}
         {view === 'transfers' && <TransfersView account={account} />}
         {view === 'rules' && <RulesView onJump={setView} />}
         {view === 'news' && <NewsHub account={account} allTeams={teams} />}

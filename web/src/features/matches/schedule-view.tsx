@@ -71,7 +71,10 @@ export const ScheduleView = ({ account }: { account: Account | null }) => {
   // have different week ranges, so holding the old week would be confusing.
   useEffect(() => { setSelectedWeek(null); }, [season]);
 
-  const filtered = matches;
+  // Playoff matches live on the PLAYOFFS tab (bracket view), not the regular
+  // schedule. Admin still sees the usual "no matches" prompt if a season
+  // contains only playoff games.
+  const filtered = matches.filter(m => m.matchType !== 'playoff');
   const recordStringFor = (record: MatchSummary['homeRecord']) =>
     !account || !record || record.w + record.d + record.l === 0 ? null : `${record.w}W-${record.d}D-${record.l}L`;
   const openEdit = async (match: MatchSummary) => {

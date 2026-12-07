@@ -1,6 +1,6 @@
 const paths: Record<string, string> = {
   home: '/', me: '/card', teams: '/teams', leaderboard: '/leaderboard',
-  news: '/news', hof: '/hof', standings: '/standings', schedule: '/schedule',
+  news: '/news', hof: '/hof', standings: '/standings', schedule: '/schedule', playoffs: '/playoffs',
   transfers: '/transfers', tiers: '/tiers', rules: '/rules', admin: '/admin',
   vote: '/vote',
 };

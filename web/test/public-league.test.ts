@@ -79,7 +79,7 @@ test('visitors can browse every public page without standings navigation or priv
     renderer = create(createElement(ApolloProvider, { client }, createElement(PublicLeague, { onLogin() {} })));
   });
   const navigation = () => renderer!.root.findByType('nav').findAllByType('button');
-  assert.deepEqual(navigation().map(button => button.children.join('')), ['teams', 'stats', 'schedule', 'news', 'transfers', 'rules']);
+  assert.deepEqual(navigation().map(button => button.children.join('')), ['teams', 'stats', 'schedule', 'playoffs', 'news', 'transfers', 'rules']);
   assert.match(navigation()[0]!.props.className, /active/);
   assert.match(renderedText(), /Public Team/);
   assert.deepEqual(new Set(fetch.mock.calls.map(call => apiTarget(call.arguments[0], call.arguments[1]))), new Set(['TeamSummaries']));

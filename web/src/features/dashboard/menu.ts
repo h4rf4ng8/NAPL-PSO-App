@@ -16,7 +16,7 @@ export function menuGroups({ admin, voting }: { admin: boolean; voting: boolean 
     { label: 'League', items: [
       { id: 'standings', label: 'STANDINGS', icon: Trophy },
       { id: 'schedule', label: 'SCHEDULE', icon: Calendar },
-      { id: 'bracket', label: 'BRACKET', icon: Network },
+      { id: 'playoffs', label: 'PLAYOFFS', icon: Network },
       { id: 'leaderboard', label: 'STATS', icon: BarChart3 },
       { id: 'hof', label: 'HALL OF FAME', icon: Crown, more: true },
     ] },

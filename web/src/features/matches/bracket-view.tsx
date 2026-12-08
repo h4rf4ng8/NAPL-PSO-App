@@ -1,26 +1,36 @@
 import { Trophy } from 'lucide-react';
 import { MediaImage, mediaUrl } from '../../components/MediaImage';
 import { C } from '../../theme/theme';
-import type { Bracket, BracketGame, BracketMatch } from './bracket';
+import { isOptionalLeg, type Bracket, type BracketGame, type BracketMatch } from './bracket';
 import type { ScheduledMatch } from './models';
 
 type Team = { id: string; name: string; tag: string; color: string | null; logoUrl?: string | null };
 type Match = BracketMatch & Pick<ScheduledMatch, 'streamUrl' | 'linkedMatchId'>;
 const STATUS: Record<string, string> = { completed: 'FINAL', forfeit: 'FORFEIT' };
+const fmtDate = (ms: number | null) => {
+  if (!ms) return 'TBD';
+  const d = new Date(ms);
+  return `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+};
+// Card corner: who's still to be decided, the next leg's date, or the result.
+function topLine(game: BracketGame, upcoming: BracketMatch | undefined): string {
+  if (game.legs.length === 0) return 'TO BE DECIDED';
+  if (game.winner) return game.legs.length > 1 ? 'AGGREGATE' : 'FINAL';
+  return fmtDate(upcoming?.scheduledDate ?? null);
+}
 const short = (round: string) => ({ Semifinals: 'SF', Quarterfinals: 'QF', 'Round of 16': 'R16-' } as Record<string, string>)[round] ?? '';
 
 // Draws the knockout rounds left to right with connector lines, the
 // third-place game underneath, and a banner once the final has a winner.
-export function BracketBoard<M extends Match>({ bracket, teams, fmtDate, onView, onEdit }: {
+export function BracketBoard<M extends Match>({ bracket, teams, onView, onEdit }: {
   bracket: Bracket<M>;
   teams: Map<string, Team>;
-  fmtDate: (ms: number | null | undefined) => string;
   onView: (linkedMatchId: string) => void;
   onEdit: ((match: M) => void) | null;
 }) {
   const champion = bracket.champion ? teams.get(bracket.champion) : undefined;
   const card = (game: BracketGame<M>, label: string, from: [string, string]) => (
-    <GameCard game={game} label={label} from={from} teams={teams} fmtDate={fmtDate} onView={onView} onEdit={onEdit} />
+    <GameCard game={game} label={label} from={from} teams={teams} onView={onView} onEdit={onEdit} />
   );
   return (
     <div className="space-y-5">
@@ -70,13 +80,15 @@ export function BracketBoard<M extends Match>({ bracket, teams, fmtDate, onView,
   );
 }
 
-function GameCard<M extends Match>({ game, label, from, teams, fmtDate, onView, onEdit }: {
+function GameCard<M extends Match>({ game, label, from, teams, onView, onEdit }: {
   game: BracketGame<M>; label: string; from: [string, string]; teams: Map<string, Team>;
-  fmtDate: (ms: number | null | undefined) => string; onView: (id: string) => void; onEdit: ((match: M) => void) | null;
+  onView: (id: string) => void; onEdit: ((match: M) => void) | null;
 }) {
-  const { match } = game;
-  const status = match ? STATUS[match.status] ?? match.status.toUpperCase() : 'TO BE DECIDED';
-  const row = (teamId: string | null, score: number | null | undefined, placeholder: string) => {
+  const { legs } = game;
+  const upcoming = legs.find(m => m.status === 'scheduled' && !isOptionalLeg(m));
+  const top = topLine(game, upcoming);
+  const tag = (teamId: string) => teams.get(teamId)?.tag ?? '?';
+  const row = (teamId: string | null, score: number | null, placeholder: string) => {
     const team = teamId ? teams.get(teamId) : undefined;
     const decided = !!game.winner;
     const won = decided && teamId === game.winner;
@@ -96,21 +108,39 @@ function GameCard<M extends Match>({ game, label, from, teams, fmtDate, onView, 
       </div>
     );
   };
+  const actions = (m: M) => <>
+    {m.streamUrl && <a href={mediaUrl(m.streamUrl)} target="_blank" rel="noopener noreferrer" style={{ color: '#7c3aed' }}>▶ WATCH</a>}
+    {m.linkedMatchId && <button type="button" onClick={() => onView(m.linkedMatchId!)} style={{ color: C.brandNavy }}>VIEW</button>}
+    {onEdit && <button type="button" onClick={() => onEdit(m)} style={{ color: C.brandNavy }}>EDIT</button>}
+  </>;
   return (
-    <div className="bk-card" style={{ background: C.white, border: `1px ${match ? 'solid' : 'dashed'} ${C.navyLight}99` }}>
+    <div className="bk-card" style={{ background: C.white, border: `1px ${legs.length > 0 ? 'solid' : 'dashed'} ${C.navyLight}99` }}>
       <div className="bk-card-top font-mono" style={{ color: `${C.brandNavy}bb`, borderBottom: `1px solid ${C.navyLight}44` }}>
         <span style={{ color: C.brandNavy, fontWeight: 700 }}>{label.toUpperCase()}</span>
-        <span>{match ? fmtDate(match.scheduledDate) : status}</span>
+        <span>{top}</span>
       </div>
-      {row(game.home, match?.homeScore, from[0])}
-      {row(game.away, match?.awayScore, from[1])}
-      {match && (
+      {row(game.home, game.homeScore, from[0])}
+      {row(game.away, game.awayScore, from[1])}
+      {legs.length === 1 && (
         <div className="bk-card-foot font-mono">
-          <span style={{ color: `${C.brandNavy}99` }}>{status}</span>
-          {match.streamUrl && <a href={mediaUrl(match.streamUrl)} target="_blank" rel="noopener noreferrer" style={{ color: '#7c3aed' }}>▶ WATCH</a>}
-          {match.linkedMatchId && <button type="button" onClick={() => onView(match.linkedMatchId!)} style={{ color: C.brandNavy }}>VIEW RESULT</button>}
-          {onEdit && <button type="button" onClick={() => onEdit(match)} style={{ color: C.brandNavy }}>EDIT</button>}
+          <span style={{ color: `${C.brandNavy}99` }}>{STATUS[legs[0]!.status] ?? legs[0]!.status.toUpperCase()}</span>
+          {actions(legs[0]!)}
         </div>
+      )}
+      {legs.length > 1 && (
+        <ul className="bk-legs font-mono" style={{ borderTop: `1px solid ${C.navyLight}44`, color: `${C.brandNavy}bb` }}>
+          {legs.map((m, i) => (
+            <li key={m.id}>
+              <span style={{ color: C.brandNavy, fontWeight: 700 }}>{isOptionalLeg(m) ? 'IF NEEDED' : `LEG ${i + 1}`}</span>
+              <span className="flex-1">
+                {m.status === 'scheduled' || m.homeScore === null || m.awayScore === null
+                  ? `${tag(m.homeTeamId)} v ${tag(m.awayTeamId)} · ${fmtDate(m.scheduledDate)}`
+                  : `${tag(m.homeTeamId)} ${m.homeScore}–${m.awayScore} ${tag(m.awayTeamId)}`}
+              </span>
+              {actions(m)}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

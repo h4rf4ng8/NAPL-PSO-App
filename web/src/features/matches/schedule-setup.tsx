@@ -15,18 +15,6 @@ import { ModalShell } from '../../components/Dialog';
 import { C } from '../../theme/theme';
 import { generateRoundRobinSchedule } from '../../utils/league';
 import { ImportMatchManager } from './match-import';
-import { PLAYOFF_ROUNDS } from './bracket';
-
-// Picking a round makes the match a playoff game, which the Bracket tab draws.
-const RoundPicker = ({ value, onChange }: { value: string; onChange: (round: string) => void }) => (
-  <label className="block">
-    <span className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>PLAYOFF ROUND</span>
-    <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full px-3 py-2 font-heading tracking-wider rounded">
-      <option value="">Regular season</option>
-      {PLAYOFF_ROUNDS.map(round => <option key={round} value={round}>{round}</option>)}
-    </select>
-  </label>
-);
 
 // ============ SCHEDULE: GENERATE MODAL ============
 // Admin picks the season name + the teams to include, then this generates
@@ -292,7 +280,10 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
   const [awayScore, setAwayScore] = useState(match.awayScore ?? '');
   const [streamUrl, setStreamUrl] = useState(match.streamUrl || '');
   const [notes, setNotes] = useState(match.notes || '');
-  const [round, setRound] = useState(match.playoffRound ?? '');
+  const [matchType, setMatchType] = useState<'regular' | 'playoff'>(
+    (match.matchType === 'playoff' ? 'playoff' : 'regular')
+  );
+  const [playoffRound, setPlayoffRound] = useState(match.playoffRound || '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -305,7 +296,11 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
       setErr('Pick which team wins the forfeit.');
       return;
     }
-    if (round && status === 'completed' && homeScore !== '' && Number(homeScore) === Number(awayScore)) {
+    if (matchType === 'playoff' && !playoffRound.trim()) {
+      setErr('Round name is required for playoff matches.');
+      return;
+    }
+    if (matchType === 'playoff' && status === 'completed' && homeScore !== '' && Number(homeScore) === Number(awayScore)) {
       setErr('A playoff match needs a winner. Enter the final score including any tiebreak.');
       return;
     }
@@ -319,8 +314,8 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
         awayScore: awayScore === '' ? null : Number(awayScore),
         streamUrl: streamUrl.trim(),
         notes: notes.trim(),
-        matchType: round ? 'playoff' : 'regular',
-        playoffRound: round || null,
+        matchType,
+        playoffRound: matchType === 'playoff' ? playoffRound.trim() : null,
       };
       await matchApi.saveScheduledMatch(updated);
       onSaved?.();
@@ -366,8 +361,6 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
             Leave empty if time not yet decided.
           </div>
         </div>
-
-        <RoundPicker value={round} onChange={setRound} />
 
         <div>
           <label className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>STATUS</label>
@@ -441,6 +434,38 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
                 }
               >{away?.tag || 'AWAY'} WINS</button>
             </div>
+          </div>
+        )}
+
+        <div>
+          <label className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>MATCH TYPE</label>
+          <div className="grid grid-cols-2 gap-1">
+            {(['regular', 'playoff'] as const).map(kind => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setMatchType(kind)}
+                className="py-1.5 font-mono text-[10px] tracking-widest rounded uppercase"
+                style={matchType === kind
+                  ? { background: C.green, color: C.onColor }
+                  : { background: `${C.navyLight}44`, color: `${C.cream}99` }
+                }
+              >{kind}</button>
+            ))}
+          </div>
+        </div>
+
+        {matchType === 'playoff' && (
+          <div>
+            <label className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>ROUND NAME</label>
+            <input
+              type="text"
+              value={playoffRound}
+              onChange={(e) => setPlayoffRound(e.target.value)}
+              placeholder="e.g. Quarterfinals, Semifinal, Final"
+              className="w-full px-3 py-2 font-heading tracking-wider rounded"
+              style={{ background: `${C.navyLight}22`, border: `1px solid ${C.navyLight}66`, color: C.cream }}
+            />
           </div>
         )}
 
@@ -529,10 +554,11 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
 export const AddMatchModal = ({ existingSeasons = [], onClose, onSaved, defaultSeason = '' }: { existingSeasons?: string[]; onClose: () => void; onSaved: (season:string) => void; defaultSeason?: string }) => {
   const [season, setSeason] = useState(defaultSeason || existingSeasons[0] || '');
   const [week, setWeek] = useState(1);
-  const [round, setRound] = useState('');
   const [homeTeamId, setHomeTeamId] = useState('');
   const [awayTeamId, setAwayTeamId] = useState('');
   const [dateInput, setDateInput] = useState('');
+  const [matchType, setMatchType] = useState<'regular' | 'playoff'>('regular');
+  const [playoffRound, setPlayoffRound] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -542,6 +568,7 @@ export const AddMatchModal = ({ existingSeasons = [], onClose, onSaved, defaultS
     if (!homeTeamId || !awayTeamId) { setErr('Pick both home and away teams.'); return; }
     if (homeTeamId === awayTeamId) { setErr('Home and away must be different teams.'); return; }
     if (week < 1) { setErr('Week must be 1 or higher.'); return; }
+    if (matchType === 'playoff' && !playoffRound.trim()) { setErr('Round name is required for playoff matches.'); return; }
     setBusy(true);
     try {
       const match = {
@@ -552,8 +579,8 @@ export const AddMatchModal = ({ existingSeasons = [], onClose, onSaved, defaultS
         awayTeamId,
         scheduledDate: dateInput ? new Date(dateInput).getTime() : null,
         status: 'scheduled',
-        matchType: round ? 'playoff' : 'regular',
-        playoffRound: round || null,
+        matchType,
+        playoffRound: matchType === 'playoff' ? playoffRound.trim() : null,
       };
       await matchApi.saveScheduledMatch(match);
       onSaved?.(season);
@@ -598,8 +625,6 @@ export const AddMatchModal = ({ existingSeasons = [], onClose, onSaved, defaultS
           />
         </div>
 
-        <RoundPicker value={round} onChange={setRound} />
-
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>HOME</label>
@@ -610,6 +635,44 @@ export const AddMatchModal = ({ existingSeasons = [], onClose, onSaved, defaultS
             <TeamSelect value={awayTeamId} onChange={setAwayTeamId} label="Away team" />
           </div>
         </div>
+
+        <div>
+          <label className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>MATCH TYPE</label>
+          <div className="grid grid-cols-2 gap-1">
+            {(['regular', 'playoff'] as const).map(kind => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setMatchType(kind)}
+                className="py-1.5 font-mono text-[10px] tracking-widest rounded uppercase"
+                style={matchType === kind
+                  ? { background: C.green, color: C.onColor }
+                  : { background: `${C.navyLight}44`, color: `${C.cream}99` }
+                }
+              >{kind}</button>
+            ))}
+          </div>
+          <div className="font-mono text-[9px] mt-0.5" style={{ color: `${C.cream}77` }}>
+            Playoff matches appear on the PLAYOFFS tab instead of the regular SCHEDULE.
+          </div>
+        </div>
+
+        {matchType === 'playoff' && (
+          <div>
+            <label className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>ROUND NAME</label>
+            <input
+              type="text"
+              value={playoffRound}
+              onChange={(e) => setPlayoffRound(e.target.value)}
+              placeholder="e.g. Quarterfinals, Semifinal, Final"
+              className="w-full px-3 py-2 font-heading tracking-wider rounded"
+              style={{ background: `${C.navyLight}22`, border: `1px solid ${C.navyLight}66`, color: C.cream }}
+            />
+            <div className="font-mono text-[9px] mt-0.5" style={{ color: `${C.cream}77` }}>
+              Matches with the same round name are grouped together in the bracket. Use short, consistent names.
+            </div>
+          </div>
+        )}
 
         <div>
           <label className="font-mono text-[10px] tracking-widest block mb-1" style={{ color: C.cream }}>DATE & TIME (OPTIONAL)</label>

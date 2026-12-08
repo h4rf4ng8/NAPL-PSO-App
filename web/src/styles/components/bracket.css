@@ -29,3 +29,6 @@
 .bk-stripe { align-self: stretch; width: 4px; flex-shrink: 0; }
 .bk-logo { width: 30px; height: 30px; flex-shrink: 0; object-fit: contain; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
 .bk-champion { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 8px; }
+.bk-legs { list-style: none; margin: 0; padding: 4px 10px 6px; font-size: 10px; letter-spacing: 0.08em; }
+.bk-legs li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.bk-legs button, .bk-legs a { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }

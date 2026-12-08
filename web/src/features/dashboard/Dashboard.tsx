@@ -12,7 +12,7 @@ import { getStatsForSeason } from '../../utils/rankings';
 import { EditNameModal, EditPositionModal, OnboardingModal, StatsView, UploadImageModal } from '../accounts';
 import { AdminPanel } from '../admin';
 import { HallOfFameView, HomeView, NewsHub, RulesView } from '../content';
-import { ScheduleView, StandingsView } from '../matches';
+import { ScheduleView, StandingsView, PlayoffsView } from '../matches';
 import { TeamsView, TransfersView } from '../teams';
 import { VotingTab } from '../voting';
 import { mapCurrentCard } from '../accounts/api';
@@ -92,7 +92,7 @@ export function Dashboard({ account, onLogout, onUpdate }: { account: Account; o
         {view === 'tiers' && <TierPreview />}
         {view === 'standings' && <StandingsView />}
         {view === 'schedule' && <ScheduleView account={account} />}
-        {view === 'bracket' && <ScheduleView account={account} mode="bracket" />}
+        {view === 'playoffs' && <PlayoffsView account={account} />}
         {view === 'transfers' && <TransfersView account={account} />}
         {view === 'rules' && <RulesView onJump={setView} />}
         {view === 'news' && <NewsHub account={account} allTeams={teams} />}

@@ -1,6 +1,6 @@
 import { mergeSeasonPages } from '../dashboard/season-pages';
 import { MediaImage, mediaUrl } from '../../components/MediaImage';
-import { Calendar, Network, Plus } from 'lucide-react';
+import { Calendar, Plus } from 'lucide-react';
 import { useEffect,useMemo,useState } from 'react';
 import { useResource } from '../../hooks/use-resource';
 import { request, segment } from '../../api/http';
@@ -19,12 +19,8 @@ import { C } from '../../theme/theme';
 import { isAdmin } from '../../utils/league';
 import { AddMatchModal, EditMatchModal, GenerateScheduleModal } from './schedule-setup';
 import { MatchDetailsModal } from './MatchDetailsModal';
-import { buildBracket } from './bracket';
-import { BracketBoard } from './bracket-view';
 
-// mode="bracket" draws the season's playoff games as a knockout bracket
-// instead of the week-by-week list; seasons, loading and admin tools are shared.
-export const ScheduleView = ({ account, mode = 'schedule' }: { account: Account | null; mode?: 'schedule' | 'bracket' }) => {
+export const ScheduleView = ({ account }: { account: Account | null }) => {
   const [seasonPageError, setSeasonPageError] = useState('');
   const [season, setSeason] = useState('');
   const [selectedWeek, setSelectedWeek] = useState<number | null>(null);
@@ -66,19 +62,19 @@ export const ScheduleView = ({ account, mode = 'schedule' }: { account: Account 
   const [viewingMatchId, setViewingMatchId] = useState<string | null>(null);
   const isAdminUser = isAdmin(account);
 
-  // Default to the most recent season on first load (the bracket prefers the
-  // most recent playoffs season, e.g. "S1 Playoffs").
+  // Default to the most recent season on first load
   useEffect(() => {
-    if (!season && seasons.length > 0) setSeason((mode === 'bracket' ? seasons.find(isPlayoffSeason) : undefined) ?? seasons[0]!);
-  }, [seasons, season, mode]);
+    if (!season && seasons.length > 0) setSeason(seasons[0]!);
+  }, [seasons, season]);
 
   // Reset the week slider whenever the season changes — different seasons
   // have different week ranges, so holding the old week would be confusing.
   useEffect(() => { setSelectedWeek(null); }, [season]);
 
-  const filtered = matches;
-  const bracket = useMemo(() => mode === 'bracket' ? buildBracket(matches, isPlayoffSeason(season)) : null, [mode, matches, season]);
-  const teams = useMemo(() => new Map(matches.flatMap(m => [m.homeTeam, m.awayTeam]).filter((team): team is MatchTeam => !!team).map(team => [team.id, team])), [matches]);
+  // Playoff matches live on the PLAYOFFS tab (bracket view), not the regular
+  // schedule. Admin still sees the usual "no matches" prompt if a season
+  // contains only playoff games.
+  const filtered = matches.filter(m => m.matchType !== 'playoff');
   const recordStringFor = (record: MatchSummary['homeRecord']) =>
     !account || !record || record.w + record.d + record.l === 0 ? null : `${record.w}W-${record.d}D-${record.l}L`;
   const openEdit = async (match: MatchSummary) => {
@@ -131,8 +127,8 @@ export const ScheduleView = ({ account, mode = 'schedule' }: { account: Account 
     <div>
       <div className="mb-4 flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3">
-          {mode === 'bracket' ? <Network size={22} style={{ color: C.brandNavy }} /> : <Calendar size={22} style={{ color: C.brandNavy }} />}
-          <h1 className="font-display text-2xl tracking-wider" style={{ color: C.brandNavyDeep, letterSpacing: '0.2em' }}>{mode === 'bracket' ? 'BRACKET' : 'SCHEDULE'}</h1>
+          <Calendar size={22} style={{ color: C.brandNavy }} />
+          <h1 className="font-display text-2xl tracking-wider" style={{ color: C.brandNavyDeep, letterSpacing: '0.2em' }}>SCHEDULE</h1>
         </div>
         <div className="flex items-center gap-2">
           {seasons.length > 0 && (
@@ -150,28 +146,18 @@ export const ScheduleView = ({ account, mode = 'schedule' }: { account: Account 
                 style={{ background: `${C.gold}44`, color: C.goldLight, border: `1px solid ${C.gold}66` }}
                 title="Add a single match to any season/week"
               ><Plus size={12} /> ADD MATCH</button>
-              {mode === 'schedule' && <button
+              <button
                 onClick={() => setGenerating(true)}
                 className="px-3 py-1.5 font-heading tracking-wider text-xs rounded flex items-center gap-1.5"
                 style={{ background: C.green, color: C.onColor }}
-              ><Plus size={12} /> NEW SEASON</button>}
+              ><Plus size={12} /> NEW SEASON</button>
             </>
           )}
         </div>
       </div>
 
       {(loadError || editError || seasonQuery.error) && <p role="alert">{loadError || editError || seasonQuery.error?.message}<button onClick={() => { void reload(); }}>Restart schedule</button></p>}
-      {mode === 'bracket' && !loading && !seasonQuery.loading && (bracket ? (
-        <BracketBoard bracket={bracket} teams={teams} fmtDate={fmtDate} onView={setViewingMatchId}
-          onEdit={isAdminUser ? (m) => { void openEdit(m); } : null} />
-      ) : (
-        <div className="text-center py-10 font-mono text-sm rounded" style={{ color: `${C.brandNavy}77`, background: `${C.navyLight}11`, border: `1px dashed ${C.navyLight}44` }}>
-          No playoff matches for this season yet. {isAdminUser
-            ? 'Use ADD MATCH and pick a playoff round, or add matches to a playoffs season like "S1 Playoffs" (week 1 = semifinals, week 2 = final and 3rd place).'
-            : 'The bracket appears here once the admin posts the playoff matches.'}
-        </div>
-      ))}
-      {(mode === 'schedule' || loading || seasonQuery.loading) && ((loading || seasonQuery.loading) ? (
+      {(loading || seasonQuery.loading) ? (
         <div className="text-center py-8 font-mono text-sm" style={{ color: `${C.brandNavy}77` }}>Loading schedule...</div>
       ) : (filtered.length === 0 ? (
         <div className="text-center py-10 font-mono text-sm rounded" style={{ color: `${C.brandNavy}77`, background: `${C.navyLight}11`, border: `1px dashed ${C.navyLight}44` }}>
@@ -450,7 +436,7 @@ export const ScheduleView = ({ account, mode = 'schedule' }: { account: Account 
             </div>
           ))}
         </div>
-      )))}
+      ))}
 
       {seasonPageError && <p role="alert">{seasonPageError}<button onClick={() => { void seasonQuery.refetch({ after: null }).then(() => setSeasonPageError('')).catch((error: unknown) => { setSeasonPageError(error instanceof Error ? error.message : 'Could not load seasons.'); }); }}>Restart seasons</button></p>}
       {generating && (
@@ -499,5 +485,3 @@ export const ScheduleView = ({ account, mode = 'schedule' }: { account: Account 
     </div>
   );
 };
-
-const isPlayoffSeason = (season: string) => /playoff/i.test(season);

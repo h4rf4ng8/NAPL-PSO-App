@@ -79,13 +79,13 @@ test('visitors can browse every public page without standings navigation or priv
     renderer = create(createElement(ApolloProvider, { client }, createElement(PublicLeague, { onLogin() {} })));
   });
   const navigation = () => renderer!.root.findByType('nav').findAllByType('button');
-  assert.deepEqual(navigation().map(button => button.children.join('')), ['teams', 'stats', 'schedule', 'bracket', 'news', 'transfers', 'rules']);
+  assert.deepEqual(navigation().map(button => button.children.join('')), ['teams', 'stats', 'schedule', 'playoffs', 'news', 'transfers', 'rules']);
   assert.match(navigation()[0]!.props.className, /active/);
   assert.match(renderedText(), /Public Team/);
   assert.deepEqual(new Set(fetch.mock.calls.map(call => apiTarget(call.arguments[0], call.arguments[1]))), new Set(['TeamSummaries']));
 
   for (const [page, expected] of [
-    ['stats', /Public Player/], ['schedule', /SCHEDULED/], ['bracket', /No playoff matches for this season yet/], ['news', /MATCHUPS/],
+    ['stats', /Public Player/], ['schedule', /SCHEDULED/], ['playoffs', /No playoff matches scheduled for this season/], ['news', /MATCHUPS/],
     ['transfers', /TRANSFER MARKET/], ['rules', /Public rules/], ['teams', /Public Team/],
   ] as const) {
     await act(async () => { navigation().find(button => button.children.join('') === page)!.props.onClick(); });

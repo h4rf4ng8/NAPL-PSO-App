@@ -85,7 +85,7 @@ test('visitors can browse every public page without standings navigation or priv
   assert.deepEqual(new Set(fetch.mock.calls.map(call => apiTarget(call.arguments[0], call.arguments[1]))), new Set(['TeamSummaries']));
 
   for (const [page, expected] of [
-    ['stats', /Public Player/], ['schedule', /SCHEDULED/], ['news', /MATCHUPS/],
+    ['stats', /Public Player/], ['schedule', /SCHEDULED/], ['playoffs', /No playoff matches scheduled for this season/], ['news', /MATCHUPS/],
     ['transfers', /TRANSFER MARKET/], ['rules', /Public rules/], ['teams', /Public Team/],
   ] as const) {
     await act(async () => { navigation().find(button => button.children.join('') === page)!.props.onClick(); });

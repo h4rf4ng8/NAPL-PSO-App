@@ -14,7 +14,7 @@ export const PublicLeague = ({onLogin}: { onLogin: () => void }) => {
   const [selectedPlayer,setSelectedPlayer]=useState<PlayerSelection | null>(null);
 
   return <div className="min-h-screen pitch-bg" style={{color:C.cream}}>
-    <header className="asl-header p-4 flex justify-between items-center"><ASLLogoFull color={C.onColor}/><button onClick={onLogin} className="asl-user-chip px-3 py-2">SIGN IN WITH DISCORD</button></header>
+    <header className="asl-header p-4 flex justify-between items-center"><ASLLogoFull color={C.onColor}/><button onClick={onLogin} className="asl-control">SIGN IN WITH DISCORD</button></header>
     <nav className="asl-nav-bar flex flex-wrap justify-center p-2">{['teams','stats','schedule','playoffs','news','transfers','rules'].map(tab=><button key={tab} onClick={()=>setView(tab)} className={`asl-nav-tab px-3 py-2 ${view===tab?'active':''}`}>{tab}</button>)}</nav>
     <main className="max-w-6xl mx-auto p-4">
       {view==='stats'&&<StatsView allTeams={teams} onPlayerClick={setSelectedPlayer}/>}

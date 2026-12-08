@@ -1,119 +1,258 @@
-/* ============ ASL 2006-STYLE UI PRIMITIVES ============
-   These classes are used by the Header, Nav, and Ticker components
-   to give the app the glossy sports-broadcast look. */
+/* ============ ASL RETRO MENU UI (FIFA 08-style) ============
+   Flat condensed menu bars, a navy top bar, the ASL WIRE ticker and the
+   home menu screen. Brand colors stay fixed; surfaces follow the theme. */
+:root {
+  --fifa-bar: rgba(255,255,255,0.94);
+  --fifa-bar-gloss: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(242,245,249,0.93) 55%, rgba(226,231,238,0.93) 100%);
+  --fifa-pick: linear-gradient(180deg, #737a85 0%, #565c66 52%, #474c55 100%);
+  --fifa-see: rgba(84,92,104,0.78);
+  --fifa-ink: #1a2235;
+  --fifa-muted: #4a5670;
+  --fifa-line: rgba(26,34,53,0.14);
+  --fifa-sub: rgba(42,52,71,0.92);
+  --fifa-panel: #ffffff;
+  --fifa-cell: #f4f6fa;
+  --fifa-word: #3068b0;
+}
+html[data-theme="dark"] {
+  --fifa-bar: #1a2235;
+  --fifa-bar-gloss: linear-gradient(180deg, rgba(42,52,71,0.95) 0%, rgba(30,38,55,0.95) 100%);
+  --fifa-pick: linear-gradient(180deg, #6d7480 0%, #4f555f 52%, #41464f 100%);
+  --fifa-see: rgba(70,78,92,0.82);
+  --fifa-ink: #e4e9f0;
+  --fifa-muted: #a3aec3;
+  --fifa-line: rgba(228,233,240,0.12);
+  --fifa-sub: #2a3447;
+  --fifa-panel: #1a2235;
+  --fifa-cell: #222b40;
+  --fifa-word: #5c90d4;
+}
 
-/* GLOSSY BLUE HEADER BAR */
+/* TOP BAR */
 .asl-header {
-  background:
-    linear-gradient(180deg, #4a86d0 0%, #3068b0 30%, #245aa0 70%, #1a4890 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.35),
-    inset 0 -1px 0 rgba(0,0,0,0.35),
-    0 4px 14px rgba(0,0,0,0.25);
-  border-bottom: 1px solid rgba(0,0,0,0.4);
-  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f5 55%, #dde3eb 100%);
+  border-bottom: 1px solid rgba(26,34,53,0.18);
+  box-shadow: 0 2px 0 #d8b858, 0 6px 16px rgba(26,34,53,0.10);
+  color: #1a2235;
 }
-.asl-header::before {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 0; height: 50%;
-  background: linear-gradient(180deg, rgba(255,255,255,0.18), transparent);
-  pointer-events: none;
+html[data-theme="dark"] .asl-header { background: #1a2235; border-bottom-color: #0f1522; color: #fff; }
+.asl-brand {
+  display: flex; align-items: center; gap: 10px;
+  background: none; border: 0; padding: 0; color: inherit; cursor: pointer;
 }
-
-.asl-logo-plate {
-  background: linear-gradient(180deg, #fff, #e6ebf3);
-  padding: 6px 8px;
-  border: 1px solid rgba(0,0,0,0.35);
-  border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.9);
-}
-
+.asl-brand img { display: block; filter: drop-shadow(0 2px 3px rgba(15,21,34,0.3)); }
 .asl-wordmark {
-  font-family: 'Oswald', 'Impact', sans-serif;
-  font-weight: 700;
-  letter-spacing: 3px;
-  color: #fff;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.4);
-  line-height: 1;
+  display: block;
+  font-family: 'Anton', 'Oswald', sans-serif;
+  font-size: 30px; line-height: 1; letter-spacing: 0.04em; color: inherit;
 }
 .asl-sublabel {
-  font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
-  font-weight: 500;
-  letter-spacing: 5px;
-  color: #d8b858;
-  text-transform: uppercase;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.4);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 12px; letter-spacing: 0.28em;
+  color: #3068b0; margin-top: 3px;
 }
-.asl-user-chip {
-  font-family: 'Oswald', sans-serif;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: #fff;
-  background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(0,0,0,0.1));
-  border: 1px solid rgba(0,0,0,0.35);
-  border-radius: 3px;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.2),
-    0 1px 3px rgba(0,0,0,0.3);
-  text-transform: uppercase;
+html[data-theme="dark"] .asl-sublabel { color: #e5c87e; }
+.asl-control { display: inline-flex; }
+.asl-control, .asl-user-chip {
+  align-items: center; gap: 6px;
+  height: 30px; padding: 0 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: #1a2235; text-decoration: none;
+  background: linear-gradient(180deg, #ffffff 0%, #e4e9f0 100%);
+  border: 1px solid rgba(26,34,53,0.22);
+  cursor: pointer;
 }
+.asl-user-chip { background: transparent; cursor: default; }
+.asl-control:hover { filter: brightness(0.96); }
+.asl-control option { background: #fff; color: #1a2235; }
+html[data-theme="dark"] .asl-control, html[data-theme="dark"] .asl-user-chip {
+  color: #fff; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18);
+}
+html[data-theme="dark"] .asl-user-chip { background: transparent; }
+html[data-theme="dark"] .asl-control option { background: #1a2235; color: #fff; }
+.asl-control.discord, html[data-theme="dark"] .asl-control.discord { color: #fff; background: #5865F2; border-color: #5865F2; }
+.asl-control.exit, html[data-theme="dark"] .asl-control.exit { color: #fff; background: #a8243a; border-color: #a8243a; }
+.asl-online { width: 6px; height: 6px; border-radius: 50%; background: #5cc080; box-shadow: 0 0 6px #5cc080; }
 
-/* GOLD SCROLLING NEWS TICKER */
+/* ASL WIRE TICKER */
 .asl-ticker {
-  background: linear-gradient(180deg, #d8b858, #c0a038);
-  border-bottom: 1px solid #7a6520;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.2);
-  overflow: hidden;
-  padding: 5px 0;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; height: 34px;
+  background: rgba(15,21,34,0.94); color: #e4e9f0;
+  border-top: 2px solid #d8b858;
+  box-shadow: 0 -6px 18px rgba(15,21,34,0.18);
 }
+.asl-ticker-label {
+  display: flex; align-items: center; flex-shrink: 0; padding: 0 16px 0 14px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  background: #d8b858; color: #1a2235;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800; font-size: 15px; letter-spacing: 0.12em;
+}
+.asl-ticker-window { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
 .asl-ticker-track {
-  display: flex;
-  gap: 40px;
-  white-space: nowrap;
+  display: flex; gap: 48px; white-space: nowrap; width: max-content; padding-left: 24px;
   animation: asl-ticker-scroll 45s linear infinite;
-  font-family: 'Oswald', sans-serif;
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 2.5px;
-  color: #0e2451;
-  text-transform: uppercase;
-  padding-left: 40px;
-  width: max-content;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.asl-ticker-track > span::before {
-  content: "◆ ";
-  color: rgba(14, 36, 81, 0.5);
-  margin-right: 8px;
-}
+.asl-ticker-track > span::before { content: "◆"; color: #d8b858; margin-right: 10px; }
 @keyframes asl-ticker-scroll {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
 
-/* NAV BAR WITH GOLD UNDERLINE */
+/* SCREEN STRIP (every screen except the home menu) */
 .asl-nav-bar {
-  background: linear-gradient(180deg, #1a3266 0%, #0e2451 100%);
-  border-bottom: 2px solid #d8b858;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  background: var(--fifa-bar);
+  border-bottom: 1px solid var(--fifa-line);
+  box-shadow: 0 2px 8px rgba(26,34,53,0.08);
 }
-.asl-nav-tab {
-  font-family: 'Oswald', 'Impact', sans-serif;
-  font-weight: 600;
-  letter-spacing: 2px;
-  color: rgba(255,255,255,0.7);
-  border-bottom: 2px solid transparent;
-  text-transform: uppercase;
+.asl-nav-tab, .asl-back {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 11px 14px 9px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--fifa-muted);
+  background: transparent; border: 0; border-bottom: 3px solid transparent;
   transition: color 0.15s, background 0.15s;
-  margin-bottom: -2px;
 }
-.asl-nav-tab:hover {
-  color: #fff;
-  background: rgba(255,255,255,0.06);
-}
-.asl-nav-tab.active {
-  color: #d8b858 !important;
-  background: linear-gradient(180deg, transparent, rgba(216,184,88,0.12)) !important;
-  border-bottom: 2px solid #d8b858 !important;
+.asl-nav-tab:hover { color: var(--fifa-ink); background: rgba(48,104,176,0.08); }
+.asl-nav-tab.active { color: #fff !important; background: #3068b0 !important; border-bottom-color: #d8b858 !important; }
+.asl-back { color: var(--fifa-ink); font-weight: 800; border-right: 1px solid var(--fifa-line); margin-right: 4px; }
+.asl-back:hover { background: rgba(48,104,176,0.08); }
+.asl-more {
+  position: fixed; z-index: 2147483647; min-width: 240px;
+  display: flex; flex-direction: column; gap: 2px; padding: 2px;
+  background: #1a2235; box-shadow: 0 12px 28px rgba(0,0,0,0.35);
 }
 
+/* HOME MENU SCREEN */
+.fifa-screen { position: relative; isolation: isolate; }
+.fifa-screen > :not(.fifa-athlete) { position: relative; z-index: 1; }
+.fifa-athlete {
+  position: absolute; z-index: 0; left: 21%; top: 60px; height: 700px; width: auto;
+  pointer-events: none; opacity: 0.9;
+  filter: drop-shadow(0 0 24px rgba(48,104,176,0.28));
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 80%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 80%);
+}
+html[data-theme="dark"] .fifa-athlete { opacity: 0.22; }
+.fifa-screen {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 32px 40px; align-items: start; margin-bottom: 40px;
+}
+.fifa-menu-col { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.fifa-logo { display: flex; align-items: center; gap: 18px; }
+.fifa-logo img { flex-shrink: 0; filter: drop-shadow(0 10px 18px rgba(15,21,34,0.25)); }
+.fifa-logo-kicker { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 16px; letter-spacing: 0.34em; color: var(--fifa-muted); }
+.fifa-logo-word { font-family: 'Anton', sans-serif; font-size: clamp(40px, 6.4vw, 68px); line-height: 0.95; color: var(--fifa-ink); }
+.fifa-logo-word span { color: var(--fifa-word); }
+.fifa-menu { --fifa-step: 52px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.fifa-bars { display: flex; flex-direction: column; gap: 4px; width: 340px; max-width: 100%; }
+.fifa-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 48px; padding: 0 18px; text-align: left; text-decoration: none; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; text-transform: uppercase;
+  color: var(--fifa-ink); background: var(--fifa-bar-gloss); border: 0;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 1px 2px rgba(26,34,53,0.14);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.fifa-bar:hover { transform: translateX(6px); }
+.fifa-bar.selected { color: #fff; background: var(--fifa-pick); box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 8px 22px rgba(26,34,53,0.25); }
+.fifa-bar.selected::after { content: ""; border-left: 10px solid #e5c87e; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.fifa-bar.exit { width: 340px; max-width: 100%; margin-top: 6px; font-size: 22px; color: var(--fifa-muted); background: transparent; border: 1px solid var(--fifa-line); }
+.fifa-sub { display: flex; flex-direction: column; gap: 3px; width: 260px; max-width: 100%; transition: margin-top 0.18s ease; }
+.fifa-sub-row {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  height: 42px; padding: 0 16px; text-align: left; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.02em;
+  color: #fff; background: var(--fifa-see); border: 0;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  text-shadow: 0 1px 1px rgba(0,0,0,0.25);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.fifa-sub-row > span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+.fifa-sub-row > span:last-child { color: #e5c87e; }
+.fifa-sub-row:hover { background: rgba(60,66,76,0.9); transform: translateX(4px); }
+.asl-more .fifa-sub-row { background: var(--fifa-sub); }
+.fifa-sub-row.active { background: #3068b0; }
+
+.fifa-panel { background: var(--fifa-panel); box-shadow: 0 24px 60px rgba(26,34,53,0.16); align-self: center; }
+.fifa-panel-head {
+  display: flex; justify-content: space-between; align-items: center; padding: 11px 18px;
+  background: #1a2235; color: #fff;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.16em;
+}
+html[data-theme="dark"] .fifa-panel-head { background: #0f1522; }
+.fifa-panel-head span { color: #e5c87e; font-weight: 600; }
+.fifa-player { display: flex; align-items: center; gap: 14px; padding: 18px; }
+.fifa-photo { width: 64px; height: 64px; object-fit: cover; flex-shrink: 0; background: #c9d3e0; }
+html[data-theme="dark"] .fifa-photo { background: #2a3447; }
+.fifa-kicker { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.22em; color: var(--fifa-muted); }
+.fifa-name { font-family: 'Anton', sans-serif; font-size: 30px; line-height: 1.05; color: var(--fifa-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fifa-meta { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fifa-muted); }
+.fifa-ovr {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 70px; padding: 8px 6px; color: #fff; background: #3068b0; box-shadow: inset 0 -4px 0 #d8b858;
+}
+.fifa-ovr span { font-family: 'Anton', sans-serif; font-size: 34px; line-height: 1; }
+.fifa-ovr small { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.14em; margin-top: 3px; }
+.fifa-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 18px; }
+.fifa-cells > div { background: var(--fifa-cell); padding: 8px 10px; text-align: center; }
+.fifa-cells dt { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.12em; color: var(--fifa-muted); }
+.fifa-cells dd { margin: 0; font-family: 'Anton', sans-serif; font-size: 22px; color: var(--fifa-ink); }
+.fifa-actions { display: flex; gap: 8px; padding: 18px; }
+.fifa-btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--fifa-ink); background: transparent; border: 2px solid var(--fifa-ink);
+}
+.fifa-btn.primary { color: #fff; background: #3068b0; border-color: #3068b0; }
+.fifa-btn:hover { filter: brightness(1.1); }
+.fifa-hints {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding-top: 16px; border-top: 1px solid var(--fifa-line);
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.14em; color: var(--fifa-muted);
+}
+.fifa-keys { display: flex; gap: 22px; }
+.fifa-keys > span { display: inline-flex; align-items: center; gap: 8px; }
+.fifa-hints kbd {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px; color: #fff; background: #1a2235;
+}
+html[data-theme="dark"] .fifa-hints kbd { background: #2a3447; }
+.fifa-hints kbd.go { background: #3068b0; }
+
+/* Section headers share the menu's gold marker. */
+.fifa-section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.fifa-section-head h3::before {
+  content: ""; display: inline-block; width: 9px; height: 0.8em; margin-right: 10px;
+  background: #d8b858; transform: skewX(-12deg);
+}
+.fifa-section-head > span { flex: 1; height: 2px; background: var(--fifa-line); }
+
+@media (max-width: 860px) {
+  .fifa-screen { grid-template-columns: minmax(0, 1fr); }
+  .fifa-athlete { display: none; }
+}
+@media (max-width: 640px) {
+  .fifa-bars, .fifa-sub, .fifa-bar.exit { width: 100%; }
+  .fifa-sub { margin-top: 0 !important; }
+  .fifa-bar { font-size: 22px; }
+  .fifa-keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fifa-bar, .fifa-sub, .fifa-sub-row { transition: none; }
+  .fifa-bar:hover, .fifa-sub-row:hover { transform: none; }
+}
+
+/* Bracket in the retro theme: square cards and the menu's gold markers. */
+.pitch-bg .bk-card, .pitch-bg .bk-champion { border-radius: 2px; }
+.pitch-bg .bk-round-name::before {
+  content: ""; display: inline-block; width: 7px; height: 0.8em; margin-right: 8px;
+  background: #d8b858; transform: skewX(-12deg);
+}

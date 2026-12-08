@@ -60,8 +60,9 @@ export const QuickStat = ({ label, value, accent }: { label: string; value: Reac
 
 export const Section = ({ title, children, onMore }: { title: string; children: React.ReactNode; onMore?: () => void }) => (
   <div>
-    <div className="flex items-center justify-between mb-3">
+    <div className="fifa-section-head">
       <h3 className="font-display text-2xl tracking-wider" style={{ color: C.brandNavy }}>{title}</h3>
+      <span aria-hidden="true" />
       {onMore && (
         <button onClick={onMore} className="font-mono text-[10px] tracking-[0.25em] flex items-center gap-1" style={{ color: C.green }}>
           MORE <ChevronRight size={12} />

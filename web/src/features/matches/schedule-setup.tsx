@@ -300,6 +300,10 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
       setErr('Round name is required for playoff matches.');
       return;
     }
+    if (matchType === 'playoff' && status === 'completed' && homeScore !== '' && Number(homeScore) === Number(awayScore)) {
+      setErr('A playoff match needs a winner. Enter the final score including any tiebreak.');
+      return;
+    }
     setBusy(true);
     try {
       const updated = {

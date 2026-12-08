@@ -1,0 +1,34 @@
+/* ============ PLAYOFF BRACKET ============
+   Rounds sit in equal-height columns; each pair of games is joined by a
+   bracket line that meets the next round's game at its vertical center. */
+.bk-scroll { overflow-x: auto; padding-bottom: 4px; }
+.bk { display: flex; gap: 40px; min-width: max-content; --bk-line: rgba(48,104,176,0.35); }
+.bk-round { display: flex; flex-direction: column; width: 250px; }
+.bk-round-name { font-size: 15px; margin-bottom: 8px; }
+.bk-games { flex: 1; display: flex; flex-direction: column; }
+.bk-pair { flex: 1; display: flex; flex-direction: column; position: relative; }
+.bk-slot { flex: 1; display: flex; align-items: center; position: relative; padding: 8px 0; }
+.bk-slot > * { width: 100%; }
+.bk-round:not(:last-child) .bk-slot::after,
+.bk-round:not(:first-child) .bk-slot::before {
+  content: ""; position: absolute; top: 50%; width: 20px; border-top: 2px solid var(--bk-line);
+}
+.bk-round:not(:last-child) .bk-slot::after { right: -20px; }
+.bk-round:not(:first-child) .bk-slot::before { left: -20px; }
+.bk-round:not(:last-child) .bk-pair:not(.solo)::after {
+  content: ""; position: absolute; right: -20px; top: 25%; bottom: 25%; border-right: 2px solid var(--bk-line);
+}
+.bk-card { width: 250px; overflow: hidden; border-radius: 6px; box-shadow: 0 2px 8px rgba(26,34,53,0.08); }
+.bk-card-top, .bk-card-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 6px 10px; font-size: 10px; letter-spacing: 0.14em;
+}
+.bk-card-foot { justify-content: flex-start; gap: 12px; padding-top: 4px; }
+.bk-card-foot button, .bk-card-foot a { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+.bk-team { display: flex; align-items: center; gap: 9px; padding: 7px 10px 7px 0; position: relative; }
+.bk-stripe { align-self: stretch; width: 4px; flex-shrink: 0; }
+.bk-logo { width: 30px; height: 30px; flex-shrink: 0; object-fit: contain; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+.bk-champion { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 8px; }
+.bk-legs { list-style: none; margin: 0; padding: 4px 10px 6px; font-size: 10px; letter-spacing: 0.08em; }
+.bk-legs li { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.bk-legs button, .bk-legs a { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }

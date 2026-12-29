@@ -530,6 +530,7 @@ export const EditMatchModal = ({ match, allTeams = [], account = null, onClose, 
             currentSeason={match.season}
             initialHomeTeamId={match.homeTeamId}
             initialAwayTeamId={match.awayTeamId}
+            scheduledMatchId={match.id}
             onRefresh={() => { setUploading(false); onSaved(); }}
           />
         </ModalShell>

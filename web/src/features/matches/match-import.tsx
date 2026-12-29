@@ -32,7 +32,7 @@ import { C } from '../../theme/theme';
 // initialHomeTeamId/initialAwayTeamId pre-select the two teams and let the
 // import skip the team-picker step (step 2). Scheduled matches come with the
 // teams already decided, so passing them here avoids a redundant re-pick.
-export const ImportMatchManager = ({ account: _account, currentSeason, onRefresh, initialHomeTeamId, initialAwayTeamId }: { account: Account; currentSeason: string; onRefresh: () => void; initialHomeTeamId?: string; initialAwayTeamId?: string }) => {
+export const ImportMatchManager = ({ account: _account, currentSeason, onRefresh, initialHomeTeamId, initialAwayTeamId, scheduledMatchId }: { account: Account; currentSeason: string; onRefresh: () => void; initialHomeTeamId?: string; initialAwayTeamId?: string; scheduledMatchId?: string }) => {
   const teamsPreset = Boolean(initialHomeTeamId && initialAwayTeamId);
   const [step, setStep] = useState(1); // 1=upload, 2=teams, 3=map, 4=confirm
   const [matchData, setMatchData] = useState<ImportedMatch | null>(null); // parsed JSON
@@ -114,7 +114,7 @@ export const ImportMatchManager = ({ account: _account, currentSeason, onRefresh
     if (homeTeamId === awayTeamId) { setError('Home and away must be different teams.'); return; }
     setBusy(true);
     try {
-      const result=await matchApi.importMatch({matchData,playerMap,tackleOverrides,homeTeamId,awayTeamId,season:currentSeason});
+      const result=await matchApi.importMatch({matchData,playerMap,tackleOverrides,homeTeamId,awayTeamId,season:currentSeason,...(scheduledMatchId&&{scheduledMatchId})});
       setImportResult(result);
       setStep(5); // success screen
       if (onRefresh) onRefresh();
@@ -421,4 +421,3 @@ export const ImportMatchManager = ({ account: _account, currentSeason, onRefresh
     </div>
   );
 };
-

@@ -8,7 +8,7 @@ import { HttpError, actor, actorName, isAdmin } from '../../plugins/auth/identit
 import { type Row } from '../../plugins/db/client.js';
 import { object, array } from '../../plugins/db/records.js';
 import { submissionDto } from './dto.js';
-import { listSubmissions, getSubmission, needSubmission, saveSubmission, updateSubmission, deleteSubmission, needMatchTeam, findPlayer, savePlayerMatches, saveResultNews, findMatchParticipants, deleteMatchFromAllPlayers, findPlayerMatch, findAccountsWithMatch, syncScheduledMatchScore } from './queries.js';
+import { listSubmissions, getSubmission, needSubmission, saveSubmission, updateSubmission, deleteSubmission, needMatchTeam, findPlayer, savePlayerMatches, saveResultNews, findMatchParticipants, deleteMatchFromAllPlayers, findPlayerMatch, findAccountsWithMatch, syncScheduledMatchScore, linkImportedMatchToSchedule } from './queries.js';
 import { pathSegment, detailUrl, page, pageInput } from '../payload/page.js';
 export function aggregate(matches: Row[]): Record<string, number> {
     const totals: Record<string, number> = {
@@ -32,7 +32,7 @@ const importInput = z.strictObject({
         }), stadium: z.string().max(500).optional(), match_length: stat.optional(), players: z.array(z.object({
             player_id: z.union([id, z.int().nonnegative()]), username: z.string().max(100), team: z.enum(['home', 'away']), stats: z.record(z.string(), z.number().nonnegative()).default({})
         })).max(30)
-    }), playerMap: z.record(z.string(), z.union([username, z.literal('')])), tackleOverrides: z.record(z.string(), z.union([stat, z.string().regex(/^\d*$/)])), homeTeamId: id, awayTeamId: id, season: id
+    }), playerMap: z.record(z.string(), z.union([username, z.literal('')])), tackleOverrides: z.record(z.string(), z.union([stat, z.string().regex(/^\d*$/)])), homeTeamId: id, awayTeamId: id, season: id, scheduledMatchId: id.optional()
 });
 export function registerMatches(app: FastifyInstance, { db }: Dependencies): void {
     app.get('/api/submissions', async (request) => {
@@ -232,6 +232,15 @@ export function registerMatches(app: FastifyInstance, { db }: Dependencies): voi
                     })
                 });
                 updated++;
+            }
+            // If the admin opened this import from a scheduled match (via
+            // UPLOAD MATCH FILE in the schedule editor), link the file back
+            // to that fixture. Without this link, the schedule card never
+            // shows VIEW RESULT and admins have no path to edit per-player
+            // stats or fix a score (including turning a 3-2 import into a
+            // 2-2 draw) after upload.
+            if (input.scheduledMatchId) {
+                await linkImportedMatchToSchedule(tx, input.scheduledMatchId, String(md.match_id), scheduleHomeScore, scheduleAwayScore);
             }
             return {
                 ok: true, matchId: md.match_id, updated, skipped, alreadyImported, skippedIndexes, homeTeam: home.name, awayTeam: away.name, score: `${scheduleHomeScore} - ${scheduleAwayScore}`

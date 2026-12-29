@@ -70,6 +70,18 @@ export async function findAccountsWithMatch(database: Database, matchId: string)
     FOR UPDATE`);
 }
 
+// After an admin uploads a match file for a scheduled fixture, link the file
+// back to that fixture so the schedule view can offer VIEW RESULT / stat
+// editing and so the stored scores agree with what the import wrote to each
+// player's record. Also marks the fixture completed.
+export async function linkImportedMatchToSchedule(database: Database, scheduledMatchId: string, strikersMatchId: string, homeScore: number, awayScore: number): Promise<void> {
+  await database.query(Prisma.sql`
+    UPDATE asl.scheduled_matches
+       SET linked_match_id=${strikersMatchId}, home_score=${homeScore}, away_score=${awayScore},
+           status='completed', updated_at=now()
+     WHERE id=${scheduledMatchId}`);
+}
+
 // If this match is linked to a scheduled fixture, mirror the new per-team
 // scores onto that fixture's home_score / away_score so the schedule view
 // stays consistent. A no-op if the match wasn't linked to any fixture, or if
